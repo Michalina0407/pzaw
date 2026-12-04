@@ -26,6 +26,17 @@ const initialGuests = [
   },
 ];
 
+interface Guest {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  ticketType: string;
+  singleGuest?: string;
+}
+
+
+
 function handleSubmit(_event: React.FormEvent<HTMLFormElement>) {
       alert("Formularz został wysłany!");
 }
@@ -54,11 +65,68 @@ function handleSubmit(_event: React.FormEvent<HTMLFormElement>) {
 
 
 function App() {
+
+  const initialGuests : Guest[] = [
+  {
+    id: 1,
+    name: "Anna Kowalska",
+    email: "anna@example.com",
+    phone: "+48501123456",
+    ticketType: "standard",
+  },
+  {
+    id: 2,
+    name: "Jan Nowak",
+    email: "jan@example.com",
+    phone: "+48602123456",
+    ticketType: "vip",
+  },
+  {
+    id: 3,
+    name: "Maria Wiśniewska",
+    email: "maria@example.com",
+    phone: "+48603123456",
+    ticketType: "student",
+  }
+  ]
+
+initialGuests.map((guest) => (
+  <div className="col" key={guest.name}>
+    <Guest {...guest} />
+  </div>
+))
+
+
+
   const [nameandlast, setnameandlast] = useState("");
 const [mail, setMail] = useState("");
 const [telephone, setTelephone] = useState("");
 const [tickType, setTickType] = useState("");
 
+// const [characters, setCharacters] = useState<typeof initialGuests[]>([]);
+
+// function showGuests (newGuest: typeof initialGuests) {
+//     setCharacters(prev => [...prev, newGuest]);
+//   }
+
+function ValidateMail(){
+
+}
+
+function ValidateTel(){
+
+}
+function Guest({name, email, phone, ticketType}: initialGuests) {
+   {singleGuest && (
+                  <Track
+                    key={singleGuest.nameandlast}
+                    name={singleGuest.nameandlast}
+                    title={singleGuest.title}
+                    length={singleGuest.length}
+                    albumTitle={props.title}
+                  />
+                ))}
+} 
 
   return (
     <>
@@ -130,7 +198,7 @@ const [tickType, setTickType] = useState("");
                 Dodaj uczestnika
               </h2>
 
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleSubmit} >
 
                 <div className="mb-3">
                   <label htmlFor='name' className="form-label">
@@ -147,13 +215,25 @@ const [tickType, setTickType] = useState("");
                      onChange={(event) => setMail(event.target.value)}
                     />
                     <br></br>
-                    <label htmlFor='phoneNo'>Numer telefonu</label>
+                    <label htmlFor='phoneNo'>Numer telefonu (z kierunkowym)</label>
                   <input type='tel' id='phoneNo' name='phoneNo' value={telephone}  onChange={(event) => setTelephone(event.target.value)}
                   onBlur={() => { 
                       if (telephone.length > 12) {
                         alert("za duzo znakow");
                         setTelephone(telephone.slice(0, 12)); 
+                        
+                      }else if (telephone.length < 1){
+                        alert("nie moze byc puste")
+                      } 
+                      if (telephone.length < 9) {
+                        alert("za malo znakow");
                       }
+                      if (telephone.length == 12){
+                        if (telephone.at(0) !== "+"){
+                          alert("niepoprawny numer")
+                        }
+                      }
+                      
                     }}
                   />
                   
@@ -234,6 +314,10 @@ const [tickType, setTickType] = useState("");
 
               {/* <!-- GUEST ITEMS --> */}
               <div className="list-group list-group-flush">
+
+
+              
+
 
                 {/* <!-- GUEST 1 --> */}
                 <article className="list-group-item px-0 py-3">
