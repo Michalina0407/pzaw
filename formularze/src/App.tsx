@@ -10,14 +10,14 @@ function App() {
   // }
 
 
-  interface Character {
-    name: string;
-    race: string;
-    class: string;
-    level: number;
-    description: string;
-    isPublic: boolean;
-  }
+  // interface Character {
+  //   name: string;
+  //   race: string;
+  //   class: string;
+  //   level: number;
+  //   description: string;
+  //   isPublic: boolean;
+  // }
 
 
     function handleChange(event: ChangeEvent<HTMLInputElement>) {
@@ -26,7 +26,7 @@ function App() {
 
     function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
       event.preventDefault();
-      console.log("Formularz został wysłany!");
+      alert("Formularz został wysłany!");
     }
 
 
@@ -89,7 +89,12 @@ function App() {
         id = "opis"
         value={userDescription}
         onChange={(event) => setUserDescription(event.target.value)}
-        maxLength={200}
+        onBlur={() => { //przy wyjsciu z inputa
+          if (userDescription.length > 200) {
+            alert("Opis nie moze byc dluzszy niz 200 znakow");
+            setUserDescription(userDescription.slice(0, 200)); //obcina ostatnie znaki
+          }
+        }}
       />
 
       <br/><br/>
