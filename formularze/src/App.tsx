@@ -51,6 +51,12 @@ function App() {
         id="imie"
         value={userName}
         onChange={handleChange}
+        onBlur={() => { //przy wyjsciu z inputa
+          if (userName.length > 20 || userName.length < 3) {
+            alert("imie musi byc 3-20 ");
+            setUserName(userName.slice(0, 200)); //obcina ostatnie znaki
+          }
+        }}
       />
       <br/><br/>
       <label htmlFor="rasa">Rasa</label><br/>
