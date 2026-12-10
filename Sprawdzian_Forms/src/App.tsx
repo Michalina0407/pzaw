@@ -32,7 +32,6 @@ interface Guest {
   email: string;
   phone: string;
   ticketType: string;
-  singleGuest?: string;
 }
 
 
@@ -43,58 +42,34 @@ function handleSubmit(_event: React.FormEvent<HTMLFormElement>) {
 
 
 
-// // const GuestItem = [
-// //   {
-// //     singleGuest: name,
-// //   }
-// // ]
+function GuestItem({name, email, phone, ticketType}: Guest){
 
-// // function Write(){
-// //   return (
+  const initials = name.split(" ").map((word) => word[0]).join("");
 
-// //   )
-// // }
+  return (
+    <div>
+      <p>{name}</p>
+      <p>{email}</p>
+      <p>{phone}</p>
+      <p>{ticketType}</p>
+      <p>{initials}</p>
+    </div>
+  
 
-//  {sortedBooks.map((book) => (
-//                 <div className="col" key={book.title}>
-//                   <Book {...book} />
-//                 </div>
-//               ))}
 
+
+
+  )
+}
+  
 
 
 
 function App() {
 
-  const initialGuests : Guest[] = [
-  {
-    id: 1,
-    name: "Anna Kowalska",
-    email: "anna@example.com",
-    phone: "+48501123456",
-    ticketType: "standard",
-  },
-  {
-    id: 2,
-    name: "Jan Nowak",
-    email: "jan@example.com",
-    phone: "+48602123456",
-    ticketType: "vip",
-  },
-  {
-    id: 3,
-    name: "Maria Wiśniewska",
-    email: "maria@example.com",
-    phone: "+48603123456",
-    ticketType: "student",
-  }
-  ]
+ 
 
-initialGuests.map((guest) => (
-  <div className="col" key={guest.name}>
-    <Guest {...guest} />
-  </div>
-))
+
 
 
 
@@ -116,17 +91,7 @@ function ValidateMail(){
 function ValidateTel(){
 
 }
-function Guest({name, email, phone, ticketType}: initialGuests) {
-   {singleGuest && (
-                  <Track
-                    key={singleGuest.nameandlast}
-                    name={singleGuest.nameandlast}
-                    title={singleGuest.title}
-                    length={singleGuest.length}
-                    albumTitle={props.title}
-                  />
-                ))}
-} 
+
 
   return (
     <>
@@ -315,128 +280,9 @@ function Guest({name, email, phone, ticketType}: initialGuests) {
               {/* <!-- GUEST ITEMS --> */}
               <div className="list-group list-group-flush">
 
-
-              
-
-
-                {/* <!-- GUEST 1 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      AK
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Anna Kowalska
-                      </div>
-                      <div className="small text-secondary">
-                        anna@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        501123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-primary">
-                        Standard
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
-
-                {/* <!-- GUEST 2 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      JN
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Jan Nowak
-                      </div>
-                      <div className="small text-secondary">
-                        jan@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        602123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-warning text-dark">
-                        VIP
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
-
-                {/* <!-- GUEST 3 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      MW
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Maria Wiśniewska
-                      </div>
-                      <div className="small text-secondary">
-                        maria@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        603123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-success">
-                        Student
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
+                {initialGuests.map((guest) => (
+                  <GuestItem key={guest.id} {...guest} />
+                ))}
 
               </div>
 
