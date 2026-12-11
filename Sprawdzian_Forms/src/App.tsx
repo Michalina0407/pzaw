@@ -1,28 +1,28 @@
-import 'bootstrap/dist/css/bootstrap.min.css'
-import './App.css'
-import { useState } from 'react';
+import "bootstrap/dist/css/bootstrap.min.css";
+import "./App.css";
+import { useState } from "react";
 
-const initialGuests = [
+const initialGuests: Guest[] = [
   {
     id: 1,
     name: "Anna Kowalska",
     email: "anna@example.com",
     phone: "+48501123456",
-    ticketType: "standard",
+    ticketType: "Standard",
   },
   {
     id: 2,
     name: "Jan Nowak",
     email: "jan@example.com",
     phone: "+48602123456",
-    ticketType: "vip",
+    ticketType: "VIP",
   },
   {
     id: 3,
     name: "Maria Wiśniewska",
     email: "maria@example.com",
     phone: "+48603123456",
-    ticketType: "student",
+    ticketType: "Student",
   },
 ];
 
@@ -34,73 +34,192 @@ interface Guest {
   ticketType: string;
 }
 
-
-
-function handleSubmit(_event: React.FormEvent<HTMLFormElement>) {
-      alert("Formularz został wysłany!");
+interface GuestItemProps extends Guest {
+  onDelete: (id: number) => void;
 }
 
 
-
-function GuestItem({name, email, phone, ticketType}: Guest){
-
-  const initials = name.split(" ").map((word) => word[0]).join("");
+function GuestItem({id, name, email, phone, ticketType, onDelete }: GuestItemProps) {
+  const initials = name
+    .split(" ")
+    .map((word) => word[0])
+    .join("");
 
   return (
-    <div>
-      <p>{name}</p>
-      <p>{email}</p>
-      <p>{phone}</p>
-      <p>{ticketType}</p>
-      <p>{initials}</p>
-    </div>
-  
+    <article className="list-group-item px-0 py-3">
+      <div className="d-flex align-items-center gap-3">
 
+        <div className="guest-avatar">{initials}</div>
 
+        <div className="flex-grow-1">
+          <div className="fw-semibold">{name}</div>
+          <div className="small text-secondary">{email}</div>
+          <div className="small text-secondary">{phone}</div>
+        </div>
 
+        <div className="text-end">
+          <span className="badge bg-primary">{ticketType}</span>
+          <div className="mt-2">
+            <button className="btn btn-sm btn-outline-danger" type="button" onClick={() => onDelete(id)}>
+              Usuń
+            </button>
+          </div>
+        </div>
 
-  )
+      </div>
+    </article>
+  );
 }
-  
+
+interface GuestFormData{
+  name: string;
+  email: string;
+  phone: string;
+  ticketType: string;
+}
+
+const emptyForm: GuestFormData = {
+  name: "",
+  email: "",
+  phone: "",
+  ticketType: "Standard",
+};
+
+interface GuestFormProps {
+  onAddGuest: (newGuest: Omit<Guest, "id">) => void; //guest ale bez id
+}
+
+function GuestForm({ onAddGuest }: GuestFormProps){
+  const [formData, setFormData] = useState<GuestFormData>(emptyForm);
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+    const { name, value } = event.target; //event target to input
+    setFormData({ ...formData, [name]: value });
+  }
+
+function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+
+  onAddGuest({
+    name: formData.name,
+    email:formData.email,
+    phone: formData.phone,
+    ticketType: formData.ticketType,
+  });
 
 
+
+  setFormData(emptyForm);
+  // alert("Formularz został wysłany!");
+}
+
+  return(
+    <form onSubmit={handleSubmit}>
+       <div className="mb-3">
+        <label htmlFor="name" className="form-label">
+          Imię i nazwisko
+        </label>
+        <input
+          type="text"
+          className="form-control"
+          id="name"
+          name="name"
+          placeholder="Jan Kowalski"
+          value={formData.name}
+          onChange={handleChange}
+        />
+      </div>
+      <div className="mb-3">
+        <label htmlFor="email" className="form-label">
+          Email
+        </label>
+        <input
+          type="text"
+          className="form-control"
+          id="email"
+          name="email"
+          placeholder="jan@example.com"
+          value={formData.email}
+          onChange={handleChange}
+        />
+      </div>
+      <div className="mb-3">
+        <label htmlFor="phone" className="form-label">
+          Numer telefonu
+        </label>
+        <input
+          type="text"
+          className="form-control"
+          id="phone"
+          name="phone"
+          placeholder="501123456"
+          value={formData.phone}
+          onChange={handleChange}
+        />
+      </div>
+      <div className="mb-3">
+        <label htmlFor="ticketType" className="form-label">
+          Rodzaj biletu
+        </label>
+        <select
+          className="form-select"
+          id="ticketType"
+          name="ticketType"
+          value={formData.ticketType}
+          onChange={handleChange}
+        >
+          <option value="">Wybierz rodzaj biletu</option>
+          <option value="standard">Standard</option>
+          <option value="student">Student</option>
+          <option value="vip">VIP</option>
+          <option value="premium">Premium</option>
+          <option value="speaker">Speaker</option>
+        </select>
+      </div>
+      <button type="submit" className="btn btn-primary">
+        Dodaj uczestnika
+      </button>
+    </form>
+  )
+
+}
+
+const MAX_GUESTS = 10;
 
 function App() {
+  const [guests, setGuests] = useState<Guest[]>(initialGuests);
+  const freeSpots = MAX_GUESTS - guests.length;
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [ticketType, setTicketType] = useState("");
 
- 
 
+  function AddGuest(newGuest: Omit<Guest, "id">){
+    const newId = guests.length > 0 ? Math.max(...guests.map((guest) => guest.id)) + 1 : 1;
+    setGuests([...guests,{id: newId, ...newGuest}]);   //tamci i nowy
+  } 
 
+  function deleteGuest(id: number){
+    setGuests(guests.filter((guest) => guest.id !== id)); //id inne niz usuwane
+  }
 
+  // const [characters, setCharacters] = useState<typeof initialGuests[]>([]);
 
+  // function showGuests (newGuest: typeof initialGuests) {
+  //     setCharacters(prev => [...prev, newGuest]);
+  //   }
 
-  const [nameandlast, setnameandlast] = useState("");
-const [mail, setMail] = useState("");
-const [telephone, setTelephone] = useState("");
-const [tickType, setTickType] = useState("");
+  // function ValidateMail() {}
 
-// const [characters, setCharacters] = useState<typeof initialGuests[]>([]);
-
-// function showGuests (newGuest: typeof initialGuests) {
-//     setCharacters(prev => [...prev, newGuest]);
-//   }
-
-function ValidateMail(){
-
-}
-
-function ValidateTel(){
-
-}
-
+  // function ValidateTel() {}
 
   return (
     <>
       {/* <!-- NAVBAR --> */}
       <nav className="navbar navbar-dark bg-dark mb-4">
         <div className="container">
-          <span className="navbar-brand fw-bold">
-            Event Guest Manager
-          </span>
+          <span className="navbar-brand fw-bold">Event Guest Manager</span>
           <span id="authorName" className="text-white-50">
             NAZWISKO IMIĘ
           </span>
@@ -116,7 +235,6 @@ function ValidateTel(){
           </p>
         </div>
 
-
         {/* <!-- STATISTICS --> */}
         <div className="row g-3 mb-4">
           <div className="col-md-4">
@@ -125,27 +243,21 @@ function ValidateTel(){
                 Zarejestrowani uczestnicy
               </div>
               <div className="display-6 fw-bold">
-                3 <span className="fs-6 text-secondary">/ 10</span>
+                {guests.length}<span className="fs-6 text-secondary">/ {MAX_GUESTS}</span>
               </div>
             </div>
           </div>
 
           <div className="col-md-4">
             <div className="card shadow-sm p-3">
-              <div className="text-secondary small">
-                Wolne miejsca
-              </div>
-              <div className="display-6 fw-bold text-success">
-                7
-              </div>
+              <div className="text-secondary small">Wolne miejsca</div>
+              <div className="display-6 fw-bold text-success">{freeSpots}</div>
             </div>
           </div>
 
           <div className="col-md-4">
             <div className="card shadow-sm p-3">
-              <div className="text-secondary small">
-                Dostępność wydarzenia
-              </div>
+              <div className="text-secondary small">Dostępność wydarzenia</div>
               <div className="mt-2">
                 <span className="badge bg-success fs-6">
                   Rejestracja otwarta
@@ -159,98 +271,23 @@ function ValidateTel(){
           {/* <!-- REGISTRATION FORM --> */}
           <div className="col-lg-4">
             <section className="card shadow-sm p-4">
-              <h2 className="h5 fw-bold mb-3">
-                Dodaj uczestnika
-              </h2>
+              <h2 className="h5 fw-bold mb-3">Dodaj uczestnika</h2>
 
-              <form onSubmit={handleSubmit} >
-
-                <div className="mb-3">
-                  <label htmlFor='name' className="form-label">
-                    Imię i nazwisko
-                  </label>
-                  <input type="text" id="name" name="name" value={nameandlast}  onChange={(event) => setnameandlast(event.target.value)}/> 
-                  <br></br>
-                  <label htmlFor='email'>Adres e-mail</label>
-                  <input 
-                    type="email"
-                    id = "email"
-                    value = {mail}
-                    placeholder="jan@example.com"
-                     onChange={(event) => setMail(event.target.value)}
-                    />
-                    <br></br>
-                    <label htmlFor='phoneNo'>Numer telefonu (z kierunkowym)</label>
-                  <input type='tel' id='phoneNo' name='phoneNo' value={telephone}  onChange={(event) => setTelephone(event.target.value)}
-                  onBlur={() => { 
-                      if (telephone.length > 12) {
-                        alert("za duzo znakow");
-                        setTelephone(telephone.slice(0, 12)); 
-                        
-                      }else if (telephone.length < 1){
-                        alert("nie moze byc puste")
-                      } 
-                      if (telephone.length < 9) {
-                        alert("za malo znakow");
-                      }
-                      if (telephone.length == 12){
-                        if (telephone.at(0) !== "+"){
-                          alert("niepoprawny numer")
-                        }
-                      }
-                      
-                    }}
-                  />
-                  
-                  <br></br>
-                  <label htmlFor = 'ticketType' >Rodzaj biletu</label>
-                  <select id="ticketType" name="ticketType" value={tickType}  onChange={(event) => setTickType(event.target.value)}> 
-                    <option value="standard">Standard</option>
-                    <option value="Student">Student</option>
-                    <option value="VIP">VIP</option>
-                    <option value="Premium">Premium</option>
-                    <option value="Speaker">Speaker</option>
-                  </select>
-
-
-                  <div className="invalid-feedback">
-                    Podaj poprawne imię i nazwisko.
-                  </div>
-                </div>
-
-
-                {/* TODO: Registration form */}
-
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100"
-                >
-                  Dodaj uczestnika
-                </button>
-
-              </form>
+              <GuestForm onAddGuest={AddGuest} />
             </section>
           </div>
 
-
           {/* <!-- GUEST LIST --> */}
           <div className="col-lg-8">
-
             <section className="card shadow-sm p-4">
+              <div
+                className="d-flex justify-content-between
+                            align-items-center mb-3"
+              >
+                <h2 className="h5 fw-bold mb-0">Lista uczestników</h2>
 
-              <div className="d-flex justify-content-between
-                            align-items-center mb-3">
-
-                <h2 className="h5 fw-bold mb-0">
-                  Lista uczestników
-                </h2>
-
-                <span className="badge bg-primary">
-                  3 uczestników
-                </span>
-
+                <span className="badge bg-primary">{guests.length} uczestników</span>
               </div>
-
 
               {/* <!-- SEARCH AND FILTER --> */}
               {/* <div className="row g-2 mb-4">
@@ -276,37 +313,28 @@ function ValidateTel(){
 
               </div> */}
 
-
               {/* <!-- GUEST ITEMS --> */}
               <div className="list-group list-group-flush">
-
-                {initialGuests.map((guest) => (
-                  <GuestItem key={guest.id} {...guest} />
+                {guests.map((guest) => (
+                  <GuestItem key={guest.id} {...guest} onDelete={deleteGuest} />
                 ))}
-
               </div>
-
 
               {/* <!-- EMPTY STATE --> */}
               <div className="text-center text-secondary py-4 d-none">
                 Brak uczestników spełniających kryteria wyszukiwania.
               </div>
-
             </section>
-
           </div>
-
         </div>
-
 
         {/* <!-- FOOTER --> */}
         <footer className="text-center text-secondary small mt-5">
           Event Guest Manager &copy; 2026
         </footer>
-
       </main>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
