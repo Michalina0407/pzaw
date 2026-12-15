@@ -9,51 +9,95 @@ interface ZadaniaLista {
 
 
 
-// const tablicazadan = Zadania.filter((Zadania) => Zadania.includes(Zadania)) ;
 function App(){
-const [istasks, setTasks] = useState(true);
-  const Nieskonczone = istasks.filter((zadanie => !zadanie.czyzrob).length);
+const [zadania, setTasks] = useState<ZadaniaLista[]>([
+  {nazwazad: "mega trudne 80 zadań", czyzrob: false },
+  {nazwazad: "pies sam się nie wyprowadzi", czyzrob: false}
+]);
+  const [filtr, setFiltr] = useState("wszystkie");
+  const [sortowanie, setSortowanie] = useState("oryginalny");
+  const Nieskonczone = zadania.filter((zadanie) => !zadanie.czyzrob).length;
+  const filtrujZadania = zadania.filter((zadanie) => {
+    if (filtr == "zrobione"){
+      return zadanie.czyzrob;
+    }
+    if (filtr == "do zrobienia"){
+      return !zadanie.czyzrob;
+    }
+    return true;
+  })
+  const sortujZadania = [...filtrujZadania].sort((a, b) => {
+    if (sortowanie == "alfabetycznie"){
+      return a.nazwazad.localeCompare(b.nazwazad);
+    }
+    if (sortowanie == "stan"){
+      return Number(a.czyzrob) - Number(b.czyzrob);
+    }
+    return 0;
+  });
+  const [noweZadanie, setNoweZadanie] = useState("");
 
-  const wypisanezad: ZadaniaLista[] = [
-    {nazwazad: "mega trudne 80 zadań", czyzrob: false },
-    {nazwazad: "sam się nie wyprowadzi", czyzrob: false}
-  ]
+
 
   const zmienStatusZadania = (nazwazad: string) => {
-    setTasks((terazzadanie) => 
-      terazzadanie.map((zadanie) => 
-        zadanie.nazwazad == nazwazad ? {...nazwazad, czyzrob: !nazwazad.czyzrob } : nazwazad
+    setTasks((poprzednie) => 
+      poprzednie.map((zadanie) => 
+        zadanie.nazwazad == nazwazad ? {...zadanie, czyzrob: !zadanie.czyzrob } : zadanie
       )
     )
   }
 
 
+  const dodajZadanie = () => {
+    if (noweZadanie.trim() == ""){
+      return
+    }
 
-
-
-  wypisanezad.sort((a, b) => a.nazwazad.localeCompare(b.nazwazad));
-
+      setTasks((poprzednie) => [...poprzednie, { nazwazad: noweZadanie, czyzrob: false }]);
+      setNoweZadanie("");
+    };
   
 
-  const zmienna = wypisanezad.map((zadanie) => (
-          <div key={zadanie.nazwazad}>
-                  <p>{zadanie.nazwazad}</p>
-                  <input 
-                    type="checkbox"
-                    id={zadanie.nazwazad}
-                    checked={zadanie.czyzrob}
-                    onChange={() => zmienStatusZadania(zadanie.nazwazad)} />
-                </div>   
-  ))
+
+  return(
+    <div>
+      <p>Niezrobione zadania: {Nieskonczone}</p>
+      <button onClick={() => setFiltr("wszystkie")}>Wszystkie</button>
+      <button onClick={() => setFiltr("zrobione")}>Zrobione</button>
+      <button onClick={() => setFiltr("do zrobienia")}>Do zrobienia</button>
+      <br></br>
+      <button onClick={() => setSortowanie("oryginalny")}>Oryginalny</button>
+      <button onClick={() => setSortowanie("alfabetycznie")}>Alfabetycznie</button>
+      <button onClick={() => setSortowanie("stan")}>Według stanu</button>
+
+      <br></br>
+      <input 
+      type="text"
+      value={noweZadanie}
+      onChange={(e) => setNoweZadanie(e.target.value)}
+      placeholder="Dodaj nowe zadanie"/>
+      <button onClick={dodajZadanie}>Dodaj zadanie</button>
+
+      {sortujZadania.map((zadanie) => (
+        <div key={zadanie.nazwazad}>
+          <input
+            type="checkbox"
+            checked={zadanie.czyzrob}
+            onChange={() => zmienStatusZadania(zadanie.nazwazad)}
+            />
+            {zadanie.nazwazad}
+        </div>
+      ))}
+    </div>
+  )
+
+
+
 
 
     
 
-    return(
-      <div>
-        {zmienna}
-      </div>
-    )
+
 
 
 
