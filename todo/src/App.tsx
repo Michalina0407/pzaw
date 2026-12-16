@@ -10,24 +10,44 @@ interface ZadaniaLista {
 
 
 function App(){
-const [zadania, setTasks] = useState<ZadaniaLista[]>([
-  {nazwazad: "mega trudne 80 zadań", czyzrob: false },
-  {nazwazad: "pies sam się nie wyprowadzi", czyzrob: false}
-  ]);
+const [zadania, setTasks] = useState<ZadaniaLista[]>(() =>{
+  const zapisaneZadania = localStorage.getItem("zadania");
+  if (zapisaneZadania != null){
+    return JSON.parse(zapisaneZadania); //przeciwienstwo stringify
+  }
+  return[
+    { nazwazad: "mega trudne 80 zadań", czyzrob: false },
+    { nazwazad: "pies sam się nie wyprowadzi", czyzrob: false }
+  ];
+});
+  
   const [filtr, setFiltr] = useState("wszystkie");
   const [sortowanie, setSortowanie] = useState("oryginalny");
   const Nieskonczone = zadania.filter((zadanie) => !zadanie.czyzrob).length;
-  useEffect(() => {
-    document.title = `Lista zadań (jeszcze ${Nieskonczone})`;
-  }, [Nieskonczone]);
+  
   const [edytowaneZadanie, setEdytowaneZadanie] = useState("");
   const [nowaNazwa, setNowaNazwa] = useState("");
   const [noweZadanie, setNoweZadanie] = useState("");
   const [szukaj, setSzukaj] = useState("");
   const [ostatniaAktualizacja, setOstatniaAktualizacja] = useState("");
+  
+  
+  
+  
+  useEffect(() => {
+    document.title = `Lista zadań (jeszcze ${Nieskonczone})`;
+  }, [Nieskonczone]);
+
+
+
   useEffect(() => {
     setOstatniaAktualizacja(new Date().toLocaleString()); //zamienia na czytelny tekst
   }, [zadania]);
+
+
+  useEffect(() => {
+    localStorage.setItem("zadania", JSON.stringify(zadania)); //stringify zamienia tablice na tekst
+  }, [zadania]); //setItem to zapis
 
 
 
