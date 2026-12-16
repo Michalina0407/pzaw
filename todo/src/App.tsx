@@ -24,6 +24,10 @@ const [zadania, setTasks] = useState<ZadaniaLista[]>([
   const [nowaNazwa, setNowaNazwa] = useState("");
   const [noweZadanie, setNoweZadanie] = useState("");
   const [szukaj, setSzukaj] = useState("");
+  const [ostatniaAktualizacja, setOstatniaAktualizacja] = useState("");
+  useEffect(() => {
+    setOstatniaAktualizacja(new Date().toLocaleString()); //zamienia na czytelny tekst
+  }, [zadania]);
 
 
 
@@ -95,6 +99,7 @@ const [zadania, setTasks] = useState<ZadaniaLista[]>([
   return(
     <div>
       <p>Niezrobione zadania: {Nieskonczone}</p>
+      <p>Ostatnia akcja: {ostatniaAktualizacja}</p>
       <button onClick={() => setFiltr("wszystkie")}>Wszystkie</button>
       <button onClick={() => setFiltr("zrobione")}>Zrobione</button>
       <button onClick={() => setFiltr("do zrobienia")}>Do zrobienia</button>
