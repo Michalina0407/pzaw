@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 
 
@@ -17,6 +17,9 @@ const [zadania, setTasks] = useState<ZadaniaLista[]>([
   const [filtr, setFiltr] = useState("wszystkie");
   const [sortowanie, setSortowanie] = useState("oryginalny");
   const Nieskonczone = zadania.filter((zadanie) => !zadanie.czyzrob).length;
+  useEffect(() => {
+    document.title = `Lista zadań (jeszcze ${Nieskonczone})`;
+  }, [Nieskonczone]);
   const [edytowaneZadanie, setEdytowaneZadanie] = useState("");
   const [nowaNazwa, setNowaNazwa] = useState("");
   const [noweZadanie, setNoweZadanie] = useState("");
